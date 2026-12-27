@@ -65,6 +65,7 @@ export const findAbandonedCartCandidatesStep = createStep(
       fields: [
         "id",
         "email",
+        "locale",
         "customer_id",
         "currency_code",
         "region_id",
@@ -99,6 +100,10 @@ export const findAbandonedCartCandidatesStep = createStep(
       }
 
       if (options.requireEmail && !cart.email) {
+        continue
+      }
+
+      if (cart.email && options.shouldIgnoreEmail?.(cart.email)) {
         continue
       }
 

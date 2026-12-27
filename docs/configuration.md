@@ -57,6 +57,7 @@ existed. Full guide: [Localization](./localization.md).
 | `minItems` | `number` | `1` | Minimum line items for a cart to qualify. |
 | `minSubtotal` | `number` | `0` | Minimum subtotal, in the cart's own currency, computed from line items. |
 | `requireEmail` | `boolean` | `true` | Skip carts with no email address. |
+| `shouldIgnoreEmail` | `function` | – | Predicate `(email: string) => boolean` excluding bot or synthetic emails from detection and automatic sends. |
 | `onlyRegisteredCustomers` | `boolean` | `false` | Skip guest carts (`customer.has_account === false`). |
 | `salesChannelIds` | `string[]` | all | Restrict detection to these sales channels. |
 | `resetOnActivity` | `boolean` | `false` | Restart the sequence at stage 1 when an already-notified shopper edits their cart. |

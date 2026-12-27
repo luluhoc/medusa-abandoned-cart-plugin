@@ -116,7 +116,7 @@ export default class AbandonedCartModuleService extends MedusaService({
    * Picks the locale to send a cart in, first match wins:
    *
    * 1. the `resolveLocale` option, if the store provides one;
-   * 2. the cart's metadata, then the customer's, under `localeMetadataKey`;
+   * 2. Medusa v2's top-level `cart.locale`, then the cart's metadata, then the customer's;
    * 3. the shipping country, the region, then the sales channel;
    * 4. `defaultLocale`.
    */
@@ -126,6 +126,7 @@ export default class AbandonedCartModuleService extends MedusaService({
 
     const candidates: unknown[] = [
       options.resolveLocale?.(context),
+      context.cart_locale,
       context.cart_metadata?.[key],
       context.customer_metadata?.[key],
       context.country_code
@@ -164,6 +165,7 @@ export default class AbandonedCartModuleService extends MedusaService({
       sales_channel_id: cart.sales_channel_id ?? null,
       country_code: cart.shipping_address?.country_code ?? null,
       currency_code: cart.currency_code ?? null,
+      cart_locale: typeof cart.locale === "string" ? cart.locale : null,
       cart_metadata: (cart.metadata as Record<string, unknown>) ?? null,
       customer_metadata:
         (cart.customer?.metadata as Record<string, unknown>) ?? null,

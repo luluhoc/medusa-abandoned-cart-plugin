@@ -1,6 +1,10 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 
+import {
+  ABANDONED_CART_RECOVERY_RESOLVER,
+  type AbandonedCartRecoveryResolver,
+} from "../../../../utils/notification-enrichment"
 import { markAbandonedCartRecoveredWorkflow } from "../../../../workflows/mark-abandoned-cart-recovered"
 
 /**
@@ -27,6 +31,28 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       MedusaError.Types.NOT_FOUND,
       "This recovery link is no longer valid."
     )
+  }
+
+  const resolveVisit = req.scope.resolve<AbandonedCartRecoveryResolver>(
+    ABANDONED_CART_RECOVERY_RESOLVER,
+    { allowUnregistered: true }
+  )
+
+  if (typeof resolveVisit === "function") {
+    const visit = await resolveVisit(req.scope, {
+      record,
+      requestedCode: typeof req.query?.code === "string" ? req.query.code : null,
+    })
+
+    if (!visit) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_FOUND,
+        "This recovery link is no longer valid."
+      )
+    }
+
+    res.json(visit)
+    return
   }
 
   const { data: carts } = await query.graph({

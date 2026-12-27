@@ -60,6 +60,7 @@ export type AbandonedCartLocaleContext = {
   sales_channel_id: string | null
   country_code: string | null
   currency_code: string | null
+  cart_locale: string | null
   cart_metadata: Record<string, unknown> | null
   customer_metadata: Record<string, unknown> | null
 }
@@ -85,6 +86,8 @@ export type AbandonedCartModuleOptions = {
   minSubtotal?: number
   /** Skip carts that have no email address. Default: `true`. */
   requireEmail?: boolean
+  /** Predicate to exclude automated bots or synthetic addresses from tracking and automatic sends. */
+  shouldIgnoreEmail?: (email: string) => boolean
   /** Only chase carts belonging to a registered customer. Default: `false`. */
   onlyRegisteredCustomers?: boolean
   /** Restrict detection to these sales channels. Default: all. */
@@ -174,6 +177,7 @@ export type ResolvedAbandonedCartOptions = {
   minItems: number
   minSubtotal: number
   requireEmail: boolean
+  shouldIgnoreEmail?: (email: string) => boolean
   onlyRegisteredCustomers: boolean
   salesChannelIds: string[]
   storefrontUrl?: string

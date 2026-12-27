@@ -206,3 +206,78 @@ test("persistent attempt ordering is fair even when a sweep reaches its cap", as
   }).runAbandonedCartSweep
   await sweep(f.container); await sweep(f.container); assert.equal(f.delivered.length, 1)
 })
+
+test("top-level cart.locale resolves ahead of country fallback", () => {
+  const { resolveOptions } = load("modules/abandoned-cart/options.js")
+  const service = Object.create(load("modules/abandoned-cart/service.js").default.prototype)
+  service.options_ = resolveOptions({
+    locales: ["en-US", "fr-FR", "nl-BE"],
+    defaultLocale: "en-US",
+    localeByCountry: { be: "nl-BE" },
+  })
+  assert.equal(service.resolveLocaleForCart({ locale: "fr-FR", shipping_address: { country_code: "be" } }), "fr-FR")
+  assert.equal(service.resolveLocaleForCart({ shipping_address: { country_code: "be" } }), "nl-BE")
+})
+
+test("shouldIgnoreEmail skips bot carts at detection and dismisses due automatic records", async () => {
+  const findCandidates = load("workflows/steps/find-abandoned-cart-candidates.js").findAbandonedCartCandidatesStep
+  const f = fixture([row("bot", { email: "johnsmith001@storebotmail.joonix.net" }), row("real", { email: "buyer@example.test" })])
+  f.service.options_.minItems = 1
+  f.service.options_.minSubtotal = 0
+  f.service.options_.requireEmail = true
+  f.service.options_.onlyRegisteredCustomers = false
+  f.service.options_.salesChannelIds = []
+  f.service.options_.shouldIgnoreEmail = email => email.endsWith("@storebotmail.joonix.net")
+
+  const dueResult = await due(f, { limit: 2 })
+  assert.equal(dueResult.items.length, 1)
+  assert.equal(dueResult.items[0].cart_id, "real")
+  assert.deepEqual(JSON.parse(JSON.stringify(dueResult.stale)), [{ record_id: "bot", status: "dismissed", cycle: "initial" }])
+
+  f.services.query = {
+    graph: async () => ({
+      data: [
+        { id: "c_bot", email: "johnsmith001@storebotmail.joonix.net", updated_at: new Date(), items: [{ id: "1", quantity: 1, unit_price: 10 }] },
+        { id: "c_real", email: "buyer@example.test", locale: "fr-FR", updated_at: new Date(), items: [{ id: "2", quantity: 1, unit_price: 10 }] },
+      ],
+      metadata: { count: 2 },
+    }),
+  }
+  const detected = (await findCandidates({}, { container: f.container })).output
+  assert.equal(detected.carts.length, 1)
+  assert.equal(detected.carts[0].cart_id, "c_real")
+})
+
+test("store recovery route delegates to optional host abandonedCartRecoveryResolver", async () => {
+  const route = load("api/store/abandoned-carts/[token]/route.js", {
+    "../../../../workflows/mark-abandoned-cart-recovered": {
+      markAbandonedCartRecoveredWorkflow: () => ({
+        run: async () => ({ result: { record: { id: "abcart_1", cart_id: "cart_1", token: "tok_1" } } }),
+      }),
+    },
+  })
+  let resolvedJson = null
+  const scope = {
+    resolve: (key) => {
+      if (key === "abandonedCartRecoveryResolver") {
+        return async (_container, input) => ({
+          cart_id: input.record.cart_id,
+          completed: false,
+          discount_code: input.requestedCode,
+          checkout_ready: true,
+        })
+      }
+      return {}
+    },
+  }
+  await route.GET(
+    { params: { token: "tok_1" }, query: { code: "RBCART5-0123456789ABCDEF0123" }, scope },
+    { json: (body) => { resolvedJson = body } }
+  )
+  assert.deepEqual(resolvedJson, {
+    cart_id: "cart_1",
+    completed: false,
+    discount_code: "RBCART5-0123456789ABCDEF0123",
+    checkout_ready: true,
+  })
+})

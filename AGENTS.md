@@ -188,6 +188,7 @@ type Options = {
   minItems?: number                     // default 1
   minSubtotal?: number                  // default 0 — cart currency, decimals not minor units
   requireEmail?: boolean                // default true
+  shouldIgnoreEmail?: (email: string) => boolean // optional bot/synthetic email exclusion predicate
   onlyRegisteredCustomers?: boolean     // default false
   salesChannelIds?: string[]            // default [] (all)
   resetOnActivity?: boolean             // default false
@@ -217,7 +218,7 @@ type Options = {
 }
 ```
 
-Locale resolution, first match wins: `resolveLocale` → `cart.metadata[localeMetadataKey]` →
+Locale resolution, first match wins: `resolveLocale` → `cart.locale` → `cart.metadata[localeMetadataKey]` →
 `customer.metadata[localeMetadataKey]` → `localeByCountry` → `localeByRegion` →
 `localeBySalesChannel` → `defaultLocale`, then `null`. Template resolution, first match wins:
 `stage.templates[locale]` → `templates[locale]` → `templatePattern` → `stage.template`. Both walk the

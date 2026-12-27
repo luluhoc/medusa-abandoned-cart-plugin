@@ -69,12 +69,13 @@ First match wins:
 | # | Source | Notes |
 | --- | --- | --- |
 | 1 | `resolveLocale(context)` | Your own function. Return `null`/`undefined` to fall through. |
-| 2 | `cart.metadata[localeMetadataKey]` | Default key: `"locale"`. The one to prefer — see below. |
-| 3 | `customer.metadata[localeMetadataKey]` | An account-level language preference. |
-| 4 | `localeByCountry[shipping_address.country_code]` | Most specific of the three maps. |
-| 5 | `localeByRegion[region_id]` | |
-| 6 | `localeBySalesChannel[sales_channel_id]` | For one-storefront-per-channel setups. |
-| 7 | `defaultLocale` | |
+| 2 | `cart.locale` | Medusa v2 top-level cart locale field. |
+| 3 | `cart.metadata[localeMetadataKey]` | Default key: `"locale"`. |
+| 4 | `customer.metadata[localeMetadataKey]` | An account-level language preference. |
+| 5 | `localeByCountry[shipping_address.country_code]` | Most specific of the three maps. |
+| 6 | `localeByRegion[region_id]` | |
+| 7 | `localeBySalesChannel[sales_channel_id]` | For one-storefront-per-channel setups. |
+| 8 | `defaultLocale` | |
 
 If none of them produce a supported locale, the cart's locale is `null`: the stage's plain
 `template` is used and `locale` is `null` in the payload.

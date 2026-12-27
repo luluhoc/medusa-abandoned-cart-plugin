@@ -140,6 +140,7 @@ export const selectDueAbandonedCartsStep = createStep(
       fields: [
         "id",
         "email",
+        "locale",
         "currency_code",
         "completed_at",
         "sales_channel_id",
@@ -183,6 +184,11 @@ export const selectDueAbandonedCartsStep = createStep(
 
       if (!to) {
         stale.push({ record_id: record.id, status: "expired", cycle: (record as any).delivery_cycle ?? "initial" })
+        continue
+      }
+
+      if (!input.force && options.shouldIgnoreEmail?.(to)) {
+        stale.push({ record_id: record.id, status: "dismissed", cycle: (record as any).delivery_cycle ?? "initial" })
         continue
       }
 

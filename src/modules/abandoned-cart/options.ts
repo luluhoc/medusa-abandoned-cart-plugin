@@ -152,6 +152,13 @@ export function resolveOptions(
     )
   }
 
+  if (options.shouldIgnoreEmail && typeof options.shouldIgnoreEmail !== "function") {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Invalid abandoned cart options: "shouldIgnoreEmail" must be a function.`
+    )
+  }
+
   for (const [key, value] of [["batchSize", options.batchSize], ["notificationBatchSize", options.notificationBatchSize]] as const) {
     if (value != null && (!Number.isSafeInteger(value) || value < 1 || value > 1000)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, `${key} must be an integer between 1 and 1000`)
@@ -173,6 +180,7 @@ export function resolveOptions(
     minItems: options.minItems ?? 1,
     minSubtotal: options.minSubtotal ?? 0,
     requireEmail: options.requireEmail ?? true,
+    shouldIgnoreEmail: options.shouldIgnoreEmail,
     onlyRegisteredCustomers: options.onlyRegisteredCustomers ?? false,
     salesChannelIds: options.salesChannelIds ?? [],
     storefrontUrl: options.storefrontUrl?.replace(/\/+$/, ""),

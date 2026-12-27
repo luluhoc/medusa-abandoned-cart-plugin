@@ -85,7 +85,7 @@ fail silently. It ships in the npm package, so an agent can read it from `node_m
 ## At a glance
 
 **Options** — `stages`, `template`, `channel`, `notificationData`, `enabled`, `maxAge`, `minItems`,
-`minSubtotal`, `requireEmail`, `onlyRegisteredCustomers`, `salesChannelIds`, `resetOnActivity`,
+`minSubtotal`, `requireEmail`, `shouldIgnoreEmail`, `onlyRegisteredCustomers`, `salesChannelIds`, `resetOnActivity`,
 `storefrontUrl`, `recoveryPath`, `stopAfterRecovery`, `batchSize`, `notificationBatchSize`,
 `requireDeliveryHook` (default `false`), plus the
 localization set — `locales`, `defaultLocale`, `localeMetadataKey`, `localeByCountry`,

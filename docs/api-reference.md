@@ -29,6 +29,8 @@ Exchanges a recovery token for a cart id and records the click. Idempotent — t
 | `cart_id` | `string` | The cart to restore. |
 | `completed` | `boolean` | `true` when the cart already became an order — don't restore it. |
 
+When the host application registers an `abandonedCartRecoveryResolver` function in the Medusa container, this endpoint delegates cart resolution to that hook (passing `{ record, requestedCode }`) and returns its enriched payload (such as applied discount codes or checkout readiness) alongside `cart_id` and `completed`.
+
 **Errors** — `404` when the token is unknown or the cart no longer exists.
 
 ```bash
